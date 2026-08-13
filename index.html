@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Labor Payroll Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <h1>Labor Payroll</h1>
+      <p class="muted">Standalone HTML/JS demo (no server required)</p>
+      <label>User Name</label>
+      <input id="login-user" value="admin" />
+      <label>Password</label>
+      <input id="login-pass" type="password" value="Admin@12345" />
+      <button id="btn-login" class="btn primary">Login</button>
+      <p class="hint">Demo login: admin / Admin@12345</p>
+    </div>
+  </div>
+
+  <div id="app-view" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">Labor Payroll</div>
+      <nav id="nav">
+        <button data-page="dashboard" class="nav-btn active">Dashboard</button>
+        <button data-page="employees" class="nav-btn">Employees</button>
+        <button data-page="projects" class="nav-btn">Projects</button>
+        <button data-page="attendance" class="nav-btn">Attendance</button>
+        <button data-page="rates" class="nav-btn">Rate Schemes</button>
+        <button data-page="pay" class="nav-btn">Pay Calculate</button>
+        <button data-page="salary-print" class="nav-btn">Salary Print</button>
+      </nav>
+      <button id="btn-logout" class="btn ghost logout">Logout</button>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <h2 id="page-title">Dashboard</h2>
+        <span class="chip">HTML + JS Demo</span>
+      </header>
+
+      <section id="page-dashboard" class="page">
+        <div class="cards">
+          <div class="stat"><span>Active Employees</span><strong id="stat-employees">0</strong></div>
+          <div class="stat"><span>Projects</span><strong id="stat-projects">0</strong></div>
+          <div class="stat"><span>Locations</span><strong id="stat-locations">0</strong></div>
+          <div class="stat"><span>Attendance Rows</span><strong id="stat-attendance">0</strong></div>
+        </div>
+        <p class="muted">Demo features: employee master, project location, assign laborer, attendance mark, rate calculate, salary print PDF by location.</p>
+      </section>
+
+      <section id="page-employees" class="page hidden">
+        <div class="toolbar">
+          <h3>Employees</h3>
+          <button class="btn primary" id="btn-add-employee">Add Employee</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Emp #</th><th>Name</th><th>Category</th><th>Status</th><th>Mobile</th></tr>
+          </thead>
+          <tbody id="employee-tbody"></tbody>
+        </table>
+      </section>
+
+      <section id="page-projects" class="page hidden">
+        <div class="toolbar">
+          <h3>Projects (with Location)</h3>
+          <button class="btn primary" id="btn-add-project">Add Project</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Code</th><th>Name</th><th>Location</th><th>Laborers</th><th>Action</th></tr>
+          </thead>
+          <tbody id="project-tbody"></tbody>
+        </table>
+        <div id="assign-box" class="panel hidden">
+          <h4 id="assign-title">Assign Laborer</h4>
+          <div class="form-grid">
+            <label>Laborer
+              <select id="assign-employee"></select>
+            </label>
+            <label>Rate Scheme
+              <select id="assign-rate"></select>
+            </label>
+            <label>Start Date
+              <input type="date" id="assign-start" />
+            </label>
+          </div>
+          <button class="btn primary" id="btn-assign-save">Assign to Location</button>
+          <table class="mt">
+            <thead><tr><th>Emp #</th><th>Name</th><th>Rate</th><th>Start</th><th>Status</th></tr></thead>
+            <tbody id="assignment-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="page-attendance" class="page hidden">
+        <div class="toolbar">
+          <h3>Attendance Mark</h3>
+        </div>
+        <div class="form-grid">
+          <label>Project / Location
+            <select id="att-project"></select>
+          </label>
+          <label>Date
+            <input type="date" id="att-date" />
+          </label>
+        </div>
+        <table class="mt">
+          <thead>
+            <tr><th>Emp #</th><th>Laborer</th><th>Status</th><th>Regular Hrs</th><th>OT Hrs</th></tr>
+          </thead>
+          <tbody id="att-tbody"></tbody>
+        </table>
+        <button class="btn primary mt" id="btn-save-attendance">Save Attendance</button>
+      </section>
+
+      <section id="page-rates" class="page hidden">
+        <div class="toolbar">
+          <h3>Rate Schemes</h3>
+          <button class="btn primary" id="btn-add-rate">Add Rate</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Code</th><th>Name</th><th>Type</th><th>Base Rate</th><th>OT</th></tr>
+          </thead>
+          <tbody id="rate-tbody"></tbody>
+        </table>
+      </section>
+
+      <section id="page-pay" class="page hidden">
+        <div class="toolbar"><h3>Pay Calculate</h3></div>
+        <div class="form-grid">
+          <label>From <input type="date" id="pay-from" /></label>
+          <label>To <input type="date" id="pay-to" /></label>
+          <label>Location
+            <select id="pay-location"><option value="">All</option></select>
+          </label>
+        </div>
+        <button class="btn primary mt" id="btn-calculate">Calculate</button>
+        <div id="pay-summary" class="total-banner hidden"></div>
+        <table class="mt">
+          <thead>
+            <tr><th>Emp #</th><th>Name</th><th>Location</th><th>Days</th><th>OT</th><th>Base</th><th>OT Pay</th><th>Gross</th></tr>
+          </thead>
+          <tbody id="pay-tbody"></tbody>
+        </table>
+      </section>
+
+      <section id="page-salary-print" class="page hidden">
+        <div class="toolbar"><h3>Salary Print by Location</h3></div>
+        <div class="form-grid">
+          <label>Location
+            <select id="print-location"></select>
+          </label>
+          <label>From <input type="date" id="print-from" /></label>
+          <label>To <input type="date" id="print-to" /></label>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="btn-preview">Show Preview</button>
+          <button class="btn" id="btn-print-pdf">Print / Save PDF</button>
+        </div>
+        <div id="print-preview" class="print-area hidden">
+          <div class="print-header">
+            <div class="print-title">Salary Report by Location</div>
+            <div id="print-meta" class="print-meta"></div>
+            <div class="total-banner" id="print-total"></div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Emp #</th><th>Name</th><th>Project</th><th>Days</th><th>Hrs</th><th>OT</th><th>Base</th><th>OT Pay</th><th>Gross</th></tr>
+            </thead>
+            <tbody id="print-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <h3 id="modal-title">Form</h3>
+      <div id="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn" id="modal-cancel">Cancel</button>
+        <button class="btn primary" id="modal-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
